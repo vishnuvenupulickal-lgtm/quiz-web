@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flag Quiz — Identify the Flag | GK Master</title>
+  <meta name="description" content="Test your knowledge of world flags! Identify flags from 60+ countries with timed quizzes and lifelines."/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* ── FLAG-SPECIFIC OVERRIDES ── */
+    :root {
+      --primary: #f59e0b;
+      --primary-glow: rgba(245,158,11,0.3);
+      --secondary: #fbbf24;
+    }
+    .nav-title { background: linear-gradient(135deg,#f59e0b,#fbbf24); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .gradient-text { background: linear-gradient(135deg,#f59e0b,#fbbf24,#ef4444); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .stat-number { background: linear-gradient(135deg,#f59e0b,#fbbf24); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero-badge { background: rgba(245,158,11,.15); border-color: rgba(245,158,11,.3); color:#fbbf24; }
+    .category-card:hover { border-color:#f59e0b; box-shadow:0 12px 40px rgba(245,158,11,.25); background:rgba(245,158,11,.1); }
+    .cta-banner { background: linear-gradient(135deg,rgba(245,158,11,.2),rgba(251,191,36,.1)); border-color:rgba(245,158,11,.3); }
+
+    /* ── FLAG PREVIEW GRID ── */
+    .flag-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 16px;
+      margin-top: 0;
+    }
+    .flag-preview-card {
+      border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card);
+      transition: all .3s;
+      aspect-ratio: 3/2;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .flag-preview-card:hover { transform: scale(1.06); border-color:#f59e0b; box-shadow:0 8px 24px rgba(245,158,11,.25); }
+    .flag-preview-card img { width:100%; height:100%; object-fit:cover; display:block; }
+
+    /* ── QUIZ FLAG IMAGE ── */
+    .flag-img-wrap {
+      display: flex; justify-content: center; align-items: center;
+      margin-bottom: 28px; padding: 24px;
+      background: rgba(255,255,255,.03); border: 1px solid var(--border);
+      border-radius: 16px; min-height: 180px;
+    }
+    .flag-img {
+      max-width: 320px; width: 100%;
+      border-radius: 8px;
+      box-shadow: 0 8px 40px rgba(0,0,0,.5);
+      border: 2px solid rgba(255,255,255,.1);
+      transition: opacity .4s;
+    }
+    .flag-img.loading { opacity: 0.3; }
+
+    /* ── REVIEW FLAG IMAGE ── */
+    .review-flag-img {
+      width: 64px; height: 42px;
+      object-fit: cover; border-radius: 6px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    /* ── HOME NAV LINK BACK ── */
+    .back-to-gk {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--text-muted); text-decoration: none;
+      font-size: .9rem; font-weight: 500; padding: 8px 16px;
+      border: 1px solid var(--border); border-radius: 100px;
+      transition: all .3s;
+    }
+    .back-to-gk:hover { color: var(--text); border-color: #f59e0b; }
+
+    /* ── DIFFICULTY CARDS ── */
+    .diff-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; margin-top: 0; }
+    .diff-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px 20px; text-align: center;
+      cursor: pointer; transition: all .3s; backdrop-filter: blur(10px);
+    }
+    .diff-card:hover { transform: translateY(-6px); }
+    .diff-card.easy:hover { border-color:#00e676; box-shadow:0 12px 30px rgba(0,230,118,.2); }
+    .diff-card.medium:hover { border-color:#ffd740; box-shadow:0 12px 30px rgba(255,215,64,.2); }
+    .diff-card.hard:hover { border-color:#ff5252; box-shadow:0 12px 30px rgba(255,82,82,.2); }
+    .diff-card .diff-icon { font-size:2.2rem; margin-bottom:12px; }
+    .diff-card .diff-name { font-weight:700; margin-bottom:6px; }
+    .diff-card .diff-desc { font-size:.82rem; color:var(--text-muted); }
+
+    /* score ring color override */
+    .score-ring-fill { stroke: #f59e0b; }
+
+    /* quiz diff label color */
+    .quiz-diff { background: rgba(245,158,11,.15); color: #f59e0b; }
+    .quiz-cat { background: rgba(245,158,11,.1); color: #fbbf24; }
+    .timer-fg { stroke: #f59e0b; }
+    .lifeline-btn { background:rgba(245,158,11,.1); border-color:rgba(245,158,11,.25); color:#f59e0b; }
+    .lifeline-btn:hover:not(:disabled) { background:rgba(245,158,11,.2); }
+    .btn-primary { background: linear-gradient(135deg,#f59e0b,#ef4444); }
+    .setup-opt.active { background: linear-gradient(135deg,#f59e0b,#fbbf24); }
+    .quiz-progress-fill { background: linear-gradient(90deg,#f59e0b,#fbbf24); }
+    .result-grade { background: linear-gradient(135deg,#f59e0b,#fbbf24); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .auth-logo-glow { color: #f59e0b; }
+    .user-avatar { background: linear-gradient(135deg,#f59e0b,#ef4444); }
+    .nav-title-text { background: linear-gradient(135deg,#f59e0b,#fbbf24); }
+    .lb-heading { background: rgba(245,158,11,.1); }
+  </style>
+</head>
+<body>
+
+  <div class="particles" id="particles"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo">🌍</div>
+      <span class="nav-title">Flag Quiz</span>
+    </div>
+    <div class="nav-links">
+      <a href="#" class="nav-link active" onclick="showScreen('homeScreen')">Home</a>
+      <a href="#" class="nav-link" onclick="showScreen('leaderboardScreen')">Leaderboard</a>
+      <a href="index.html" class="nav-link">🧠 GK Quiz</a>
+    </div>
+    <div class="nav-auth" id="navAuth">
+      <button class="btn btn-outline" onclick="showScreen('loginScreen')">Login</button>
+      <button class="btn btn-primary" onclick="showScreen('registerScreen')">Register</button>
+    </div>
+    <div class="nav-user hidden" id="navUser">
+      <div class="user-avatar" id="userAvatar">U</div>
+      <span class="user-name" id="userName">User</span>
+      <button class="btn btn-outline btn-sm" onclick="logoutUser()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- ══════════════ SCREEN: HOME ══════════════ -->
+  <div class="screen active" id="homeScreen">
+
+    <section class="hero">
+      <div class="hero-badge">🌍 60+ Flags from 60+ Countries</div>
+      <h1 class="hero-title">
+        Can You <span class="gradient-text">Identify the Flag?</span>
+      </h1>
+      <p class="hero-subtitle">
+        Test your knowledge of world flags! From easy to hard — see if you can identify flags from
+        Asia, Europe, Africa, Americas and beyond.
+      </p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-xl pulse-glow" onclick="handleStartQuiz()">🚩 Start Flag Quiz</button>
+        <button class="btn btn-outline btn-xl" onclick="showScreen('leaderboardScreen')">🏆 Leaderboard</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item"><div class="stat-number" data-target="60">0</div><div class="stat-label">Flags</div></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><div class="stat-number" data-target="3">0</div><div class="stat-label">Difficulty Levels</div></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><div class="stat-number" data-target="6">0</div><div class="stat-label">Continents</div></div>
+      </div>
+    </section>
+
+    <!-- Flag Preview -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Featured <span class="gradient-text">Flags</span></h2>
+        <p class="section-sub">Just a glimpse — can you name all of these?</p>
+      </div>
+      <div class="flag-preview-grid" id="flagPreviewGrid">
+        <!-- Filled by JS -->
+      </div>
+    </section>
+
+    <!-- Difficulty Info -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Choose Your <span class="gradient-text">Challenge</span></h2>
+        <p class="section-sub">Pick the difficulty that suits you</p>
+      </div>
+      <div class="diff-cards">
+        <div class="diff-card easy" onclick="handleStartQuiz()">
+          <div class="diff-icon">🟢</div>
+          <div class="diff-name">Easy</div>
+          <div class="diff-desc">Major nations like USA, India, France, China</div>
+        </div>
+        <div class="diff-card medium" onclick="handleStartQuiz()">
+          <div class="diff-icon">🟡</div>
+          <div class="diff-name">Medium</div>
+          <div class="diff-desc">Regional nations — Southeast Asia, Europe, Africa</div>
+        </div>
+        <div class="diff-card hard" onclick="handleStartQuiz()">
+          <div class="diff-icon">🔴</div>
+          <div class="diff-name">Hard</div>
+          <div class="diff-desc">Tricky flags from lesser-known countries</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">How It <span class="gradient-text">Works</span></h2>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🚩</div>
+          <h3 class="feature-title">See the Flag</h3>
+          <p class="feature-desc">A flag image is shown — identify which country it belongs to.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔘</div>
+          <h3 class="feature-title">4 Options</h3>
+          <p class="feature-desc">Pick the correct country from 4 multiple-choice options.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⏱️</div>
+          <h3 class="feature-title">Beat the Clock</h3>
+          <p class="feature-desc">Answer before the timer runs out to score points.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🃏</div>
+          <h3 class="feature-title">Use Lifelines</h3>
+          <p class="feature-desc">Stuck? Use 50/50 to remove 2 wrong options, or skip once.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3 class="feature-title">Review Answers</h3>
+          <p class="feature-desc">See all flags with correct answers after the quiz ends.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏆</div>
+          <h3 class="feature-title">Climb the Board</h3>
+          <p class="feature-desc">Your top score is saved to the leaderboard automatically.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-banner">
+      <div class="cta-content">
+        <h2 class="cta-title">Think You Know Your Flags? 🌍</h2>
+        <p class="cta-sub">Put your knowledge to the test right now!</p>
+        <button class="btn btn-primary btn-xl" onclick="handleStartQuiz()">🚩 Start Flag Quiz</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-brand">🌍 Flag Quiz — GK Master</div>
+      <div style="margin: 12px 0;"><a href="index.html" class="back-to-gk">← Back to GK Quiz</a></div>
+      <p class="footer-text">© 2026 GK Master. Explore the world one flag at a time.</p>
+    </footer>
+  </div>
+
+  <!-- ══════════════ SCREEN: LOGIN ══════════════ -->
+  <div class="screen" id="loginScreen">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-logo">🌍</div>
+          <h2 class="auth-title">Welcome Back</h2>
+          <p class="auth-sub">Login to track your flag quiz scores</p>
+        </div>
+        <div class="auth-body">
+          <div class="form-group">
+            <label class="form-label" for="loginUsername">Username</label>
+            <input type="text" id="loginUsername" class="form-input" placeholder="Enter your username"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password"/>
+          </div>
+          <div class="form-msg hidden" id="loginMsg"></div>
+          <button class="btn btn-primary btn-full" onclick="loginUser()">🔐 Login</button>
+          <p class="auth-switch">No account? <a href="#" onclick="showScreen('registerScreen')" class="auth-link">Register here</a></p>
+          <a href="#" onclick="showScreen('homeScreen')" class="back-link">← Back to Home</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: REGISTER ══════════════ -->
+  <div class="screen" id="registerScreen">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-logo">🌍</div>
+          <h2 class="auth-title">Create Account</h2>
+          <p class="auth-sub">Join and start your flag quiz journey</p>
+        </div>
+        <div class="auth-body">
+          <div class="form-group">
+            <label class="form-label" for="regName">Full Name</label>
+            <input type="text" id="regName" class="form-input" placeholder="Your full name"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regUsername">Username</label>
+            <input type="text" id="regUsername" class="form-input" placeholder="Choose a username"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regPassword">Password</label>
+            <input type="password" id="regPassword" class="form-input" placeholder="Create a password"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regConfirm">Confirm Password</label>
+            <input type="password" id="regConfirm" class="form-input" placeholder="Confirm your password"/>
+          </div>
+          <div class="form-msg hidden" id="registerMsg"></div>
+          <button class="btn btn-primary btn-full" onclick="registerUser()">✨ Create Account</button>
+          <p class="auth-switch">Have account? <a href="#" onclick="showScreen('loginScreen')" class="auth-link">Login here</a></p>
+          <a href="#" onclick="showScreen('homeScreen')" class="back-link">← Back to Home</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: SETUP ══════════════ -->
+  <div class="screen" id="setupScreen">
+    <div class="setup-wrapper">
+      <div class="setup-card">
+        <div class="setup-header">
+          <h2 class="setup-title">🚩 Flag Quiz Setup</h2>
+          <p class="setup-sub">Customize your flag quiz experience</p>
+        </div>
+
+        <div class="setup-section">
+          <label class="setup-label">⚡ Difficulty</label>
+          <div class="setup-options" id="setupDifficulty">
+            <div class="setup-opt active" data-value="all">🌈 All Levels</div>
+            <div class="setup-opt" data-value="easy">🟢 Easy</div>
+            <div class="setup-opt" data-value="medium">🟡 Medium</div>
+            <div class="setup-opt" data-value="hard">🔴 Hard</div>
+          </div>
+        </div>
+
+        <div class="setup-section">
+          <label class="setup-label">🔢 Number of Flags</label>
+          <div class="setup-options" id="setupCount">
+            <div class="setup-opt" data-value="5">5</div>
+            <div class="setup-opt active" data-value="10">10</div>
+            <div class="setup-opt" data-value="15">15</div>
+            <div class="setup-opt" data-value="20">20</div>
+          </div>
+        </div>
+
+        <div class="setup-section">
+          <label class="setup-label">⏱️ Timer per Flag</label>
+          <div class="setup-options" id="setupTimer">
+            <div class="setup-opt" data-value="0">⛔ No Timer</div>
+            <div class="setup-opt active" data-value="15">15 sec</div>
+            <div class="setup-opt" data-value="30">30 sec</div>
+          </div>
+        </div>
+
+        <div class="setup-actions">
+          <button class="btn btn-outline" onclick="showScreen('homeScreen')">← Back</button>
+          <button class="btn btn-primary btn-xl" onclick="startQuiz()">🚩 Start Flag Quiz!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: QUIZ ══════════════ -->
+  <div class="screen" id="quizScreen">
+    <div class="quiz-wrapper">
+
+      <div class="quiz-header">
+        <div class="quiz-meta">
+          <span class="quiz-cat">🌍 Flags</span>
+          <span class="quiz-diff" id="quizDiffLabel">All Levels</span>
+        </div>
+        <div class="quiz-progress-wrap">
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-fill" id="progressFill"></div>
+          </div>
+          <span class="quiz-qcount" id="questionCount">1 / 10</span>
+        </div>
+        <div class="quiz-timer-wrap">
+          <svg class="timer-ring" viewBox="0 0 60 60">
+            <circle class="timer-bg" cx="30" cy="30" r="26"/>
+            <circle class="timer-fg" id="timerCircle" cx="30" cy="30" r="26"/>
+          </svg>
+          <div class="timer-text" id="timerText">15</div>
+        </div>
+      </div>
+
+      <div class="lifelines">
+        <button class="lifeline-btn" id="btn5050" onclick="use5050()" title="50/50 — Remove 2 wrong options">
+          <span>50</span><span class="lifeline-slash">/</span><span>50</span>
+        </button>
+        <button class="lifeline-btn" id="btnSkip" onclick="useSkip()" title="Skip this flag">
+          ⏭️ Skip
+        </button>
+      </div>
+
+      <div class="question-card" id="questionCard">
+        <div class="q-number" id="qNumber">Flag 1</div>
+        <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:16px;">🤔 Which country does this flag belong to?</p>
+
+        <!-- FLAG IMAGE -->
+        <div class="flag-img-wrap">
+          <img class="flag-img" id="flagImage" src="" alt="Flag"/>
+        </div>
+
+        <div class="q-options" id="optionsGrid">
+          <button class="option-btn" id="opt0" onclick="selectAnswer(0)"></button>
+          <button class="option-btn" id="opt1" onclick="selectAnswer(1)"></button>
+          <button class="option-btn" id="opt2" onclick="selectAnswer(2)"></button>
+          <button class="option-btn" id="opt3" onclick="selectAnswer(3)"></button>
+        </div>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn btn-primary hidden" id="nextBtn" onclick="nextQuestion()">Next Flag →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: RESULT ══════════════ -->
+  <div class="screen" id="resultScreen">
+    <div class="result-wrapper">
+      <div class="result-card">
+        <div class="result-header">
+          <div class="result-emoji" id="resultEmoji">🌍</div>
+          <h2 class="result-grade" id="resultGrade">Flag Expert!</h2>
+          <p class="result-msg" id="resultMsg">Amazing!</p>
+        </div>
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 120 120">
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#f59e0b"/>
+                <stop offset="100%" style="stop-color:#ef4444"/>
+              </linearGradient>
+            </defs>
+            <circle class="score-ring-bg" cx="60" cy="60" r="52"/>
+            <circle class="score-ring-fill" id="scoreRingFill" cx="60" cy="60" r="52" style="stroke:url(#scoreGrad)"/>
+          </svg>
+          <div class="score-text">
+            <div class="score-pct" id="scorePercent">0%</div>
+            <div class="score-fraction" id="scoreFraction">0/10</div>
+          </div>
+        </div>
+        <div class="result-stats">
+          <div class="res-stat correct"><div class="res-stat-num" id="resCorrect">0</div><div class="res-stat-lbl">✅ Correct</div></div>
+          <div class="res-stat wrong"><div class="res-stat-num" id="resWrong">0</div><div class="res-stat-lbl">❌ Wrong</div></div>
+          <div class="res-stat skipped"><div class="res-stat-num" id="resSkipped">0</div><div class="res-stat-lbl">⏭️ Skipped</div></div>
+        </div>
+        <div class="result-actions">
+          <button class="btn btn-primary" onclick="retryQuiz()">🔄 Retry</button>
+          <button class="btn btn-outline" onclick="showScreen('setupScreen')">🚩 New Quiz</button>
+          <button class="btn btn-outline" onclick="showScreen('leaderboardScreen')">🏆 Leaderboard</button>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <h3 class="review-title">🚩 Flag Review</h3>
+        <div class="review-table" id="reviewTable"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: LEADERBOARD ══════════════ -->
+  <div class="screen" id="leaderboardScreen">
+    <div class="lb-wrapper">
+      <div class="lb-header">
+        <h2 class="lb-title">🏆 Flag Quiz Leaderboard</h2>
+        <p class="lb-sub">Top flag identifiers worldwide</p>
+      </div>
+      <div class="lb-table">
+        <div class="lb-row lb-heading">
+          <div class="lb-col">#</div>
+          <div class="lb-col">Player</div>
+          <div class="lb-col">Quiz</div>
+          <div class="lb-col">Score</div>
+          <div class="lb-col">Date</div>
+        </div>
+        <div id="lbRows"></div>
+      </div>
+      <div class="lb-actions">
+        <button class="btn btn-outline" onclick="showScreen('homeScreen')">← Home</button>
+        <button class="btn btn-primary" onclick="handleStartQuiz()">🚩 New Flag Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="flag-questions.js"></script>
+  <script src="flag-app.js"></script>
+  <script src="chat.js"></script>
+</body>
+</html>

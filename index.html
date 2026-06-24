@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GK Master — Test Your General Knowledge</title>
+  <meta name="description" content="GK Master is a premium General Knowledge quiz app. Test yourself on History, Science, Sports, Geography and more!"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════ PARTICLES BG ═══════════════════════════════════ -->
+  <div class="particles" id="particles"></div>
+
+  <!-- ═══════════════════════════════════ NAVBAR ═══════════════════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo">⚡</div>
+      <span class="nav-title">GK Master</span>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a href="#" class="nav-link active" onclick="showScreen('homeScreen')">Home</a>
+      <a href="#" class="nav-link" onclick="showScreen('leaderboardScreen')">Leaderboard</a>
+      <a href="flag.html" class="nav-link">🌍 Flag Quiz</a>
+    </div>
+    <div class="nav-auth" id="navAuth">
+      <button class="btn btn-outline" onclick="showScreen('loginScreen')">Login</button>
+      <button class="btn btn-primary" onclick="showScreen('registerScreen')">Register</button>
+    </div>
+    <div class="nav-user hidden" id="navUser">
+      <div class="user-avatar" id="userAvatar">U</div>
+      <span class="user-name" id="userName">User</span>
+      <button class="btn btn-outline btn-sm" onclick="logoutUser()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════ SCREEN: HOME ═══════════════════════════════════ -->
+  <div class="screen active" id="homeScreen">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-badge">🎯 100+ Questions across 8 Categories</div>
+      <h1 class="hero-title">
+        Test Your <span class="gradient-text">General Knowledge</span>
+      </h1>
+      <p class="hero-subtitle">
+        Challenge yourself with quizzes on History, Science, Sports, Geography, Technology, and more.
+        Compete, learn, and climb the leaderboard!
+      </p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-xl pulse-glow" id="startQuizBtn" onclick="handleStartQuiz()">
+          🚀 Start GK Quiz
+        </button>
+        <a href="flag.html" class="btn btn-outline btn-xl">
+          🌍 Flag Quiz
+        </a>
+        <button class="btn btn-outline btn-xl" onclick="showScreen('leaderboardScreen')">
+          🏆 Leaderboard
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-number" data-target="100">0</div>
+          <div class="stat-label">Questions</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-number" data-target="8">0</div>
+          <div class="stat-label">Categories</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-number" data-target="3">0</div>
+          <div class="stat-label">Difficulty Levels</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Quiz <span class="gradient-text">Categories</span></h2>
+        <p class="section-sub">Pick your area of interest and start testing your knowledge</p>
+      </div>
+      <div class="categories-grid">
+        <div class="category-card" data-cat="history" onclick="quickStart('history')">
+          <div class="cat-icon">🏛️</div>
+          <div class="cat-name">History</div>
+          <div class="cat-count">12 Questions</div>
+        </div>
+        <div class="category-card" data-cat="science" onclick="quickStart('science')">
+          <div class="cat-icon">🔬</div>
+          <div class="cat-name">Science</div>
+          <div class="cat-count">15 Questions</div>
+        </div>
+        <div class="category-card" data-cat="geography" onclick="quickStart('geography')">
+          <div class="cat-icon">🌍</div>
+          <div class="cat-name">Geography</div>
+          <div class="cat-count">13 Questions</div>
+        </div>
+        <div class="category-card" data-cat="sports" onclick="quickStart('sports')">
+          <div class="cat-icon">⚽</div>
+          <div class="cat-name">Sports</div>
+          <div class="cat-count">12 Questions</div>
+        </div>
+        <div class="category-card" data-cat="technology" onclick="quickStart('technology')">
+          <div class="cat-icon">💻</div>
+          <div class="cat-name">Technology</div>
+          <div class="cat-count">14 Questions</div>
+        </div>
+        <div class="category-card" data-cat="arts" onclick="quickStart('arts')">
+          <div class="cat-icon">🎨</div>
+          <div class="cat-name">Arts & Culture</div>
+          <div class="cat-count">10 Questions</div>
+        </div>
+        <div class="category-card" data-cat="politics" onclick="quickStart('politics')">
+          <div class="cat-icon">🏛️</div>
+          <div class="cat-name">Politics</div>
+          <div class="cat-count">11 Questions</div>
+        </div>
+        <div class="category-card" data-cat="mixed" onclick="quickStart('mixed')">
+          <div class="cat-icon">🎲</div>
+          <div class="cat-name">Mixed Bag</div>
+          <div class="cat-count">All Questions</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Why <span class="gradient-text">GK Master?</span></h2>
+        <p class="section-sub">Built with powerful features to maximize your learning experience</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">⏱️</div>
+          <h3 class="feature-title">Timed Challenges</h3>
+          <p class="feature-desc">Each question has a countdown timer. Think fast and score high!</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎯</div>
+          <h3 class="feature-title">Instant Feedback</h3>
+          <p class="feature-desc">Know if you're right or wrong immediately with color-coded answers.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🃏</div>
+          <h3 class="feature-title">Lifelines</h3>
+          <p class="feature-desc">Use 50/50 or Skip to help you through tough questions.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3 class="feature-title">Detailed Scorecard</h3>
+          <p class="feature-desc">Review every question after the quiz to improve your knowledge.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏆</div>
+          <h3 class="feature-title">Leaderboard</h3>
+          <p class="feature-desc">Compete with others and see where you rank globally.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <h3 class="feature-title">8 Categories</h3>
+          <p class="feature-desc">From History to Tech — there's a quiz for every curious mind.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Banner -->
+    <section class="cta-banner">
+      <div class="cta-content">
+        <h2 class="cta-title">Ready to Test Your Knowledge?</h2>
+        <p class="cta-sub">Join thousands of quiz enthusiasts and start your GK journey today.</p>
+        <button class="btn btn-primary btn-xl" onclick="handleStartQuiz()">🚀 Take a Quiz Now</button>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-brand">⚡ GK Master</div>
+      <p class="footer-text">© 2026 GK Master. Built for curious minds.</p>
+    </footer>
+  </div>
+
+  <!-- ═══════════════════════════════════ SCREEN: LOGIN ═══════════════════════════════════ -->
+  <div class="screen" id="loginScreen">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-logo">⚡</div>
+          <h2 class="auth-title">Welcome Back</h2>
+          <p class="auth-sub">Login to track your progress and scores</p>
+        </div>
+        <div class="auth-body">
+          <div class="form-group">
+            <label class="form-label" for="loginUsername">Username</label>
+            <input type="text" id="loginUsername" class="form-input" placeholder="Enter your username"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password"/>
+          </div>
+          <div class="form-msg hidden" id="loginMsg"></div>
+          <button class="btn btn-primary btn-full" onclick="loginUser()">🔐 Login</button>
+          <p class="auth-switch">Don't have an account?
+            <a href="#" onclick="showScreen('registerScreen')" class="auth-link">Register here</a>
+          </p>
+          <a href="#" onclick="showScreen('homeScreen')" class="back-link">← Back to Home</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SCREEN: REGISTER ═══════════════════════════════════ -->
+  <div class="screen" id="registerScreen">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-logo">⚡</div>
+          <h2 class="auth-title">Create Account</h2>
+          <p class="auth-sub">Join GK Master and start your quiz journey</p>
+        </div>
+        <div class="auth-body">
+          <div class="form-group">
+            <label class="form-label" for="regName">Full Name</label>
+            <input type="text" id="regName" class="form-input" placeholder="Enter your full name"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regUsername">Username</label>
+            <input type="text" id="regUsername" class="form-input" placeholder="Choose a username"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regPassword">Password</label>
+            <input type="password" id="regPassword" class="form-input" placeholder="Create a password"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regConfirm">Confirm Password</label>
+            <input type="password" id="regConfirm" class="form-input" placeholder="Confirm your password"/>
+          </div>
+          <div class="form-msg hidden" id="registerMsg"></div>
+          <button class="btn btn-primary btn-full" onclick="registerUser()">✨ Create Account</button>
+          <p class="auth-switch">Already have an account?
+            <a href="#" onclick="showScreen('loginScreen')" class="auth-link">Login here</a>
+          </p>
+          <a href="#" onclick="showScreen('homeScreen')" class="back-link">← Back to Home</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SCREEN: SETUP ═══════════════════════════════════ -->
+  <div class="screen" id="setupScreen">
+    <div class="setup-wrapper">
+      <div class="setup-card">
+        <div class="setup-header">
+          <h2 class="setup-title">⚙️ Quiz Setup</h2>
+          <p class="setup-sub">Customize your quiz experience</p>
+        </div>
+
+        <div class="setup-section">
+          <label class="setup-label">📚 Select Category</label>
+          <div class="setup-options" id="setupCategory">
+            <div class="setup-opt active" data-value="mixed">🎲 Mixed</div>
+            <div class="setup-opt" data-value="history">🏛️ History</div>
+            <div class="setup-opt" data-value="science">🔬 Science</div>
+            <div class="setup-opt" data-value="geography">🌍 Geography</div>
+            <div class="setup-opt" data-value="sports">⚽ Sports</div>
+            <div class="setup-opt" data-value="technology">💻 Technology</div>
+            <div class="setup-opt" data-value="arts">🎨 Arts</div>
+            <div class="setup-opt" data-value="politics">🏛️ Politics</div>
+          </div>
+        </div>
+
+        <div class="setup-section">
+          <label class="setup-label">⚡ Difficulty</label>
+          <div class="setup-options" id="setupDifficulty">
+            <div class="setup-opt active" data-value="easy">🟢 Easy</div>
+            <div class="setup-opt" data-value="medium">🟡 Medium</div>
+            <div class="setup-opt" data-value="hard">🔴 Hard</div>
+            <div class="setup-opt" data-value="all">🌈 All</div>
+          </div>
+        </div>
+
+        <div class="setup-section">
+          <label class="setup-label">🔢 Number of Questions</label>
+          <div class="setup-options" id="setupCount">
+            <div class="setup-opt" data-value="5">5</div>
+            <div class="setup-opt active" data-value="10">10</div>
+            <div class="setup-opt" data-value="15">15</div>
+            <div class="setup-opt" data-value="20">20</div>
+          </div>
+        </div>
+
+        <div class="setup-section">
+          <label class="setup-label">⏱️ Timer per Question</label>
+          <div class="setup-options" id="setupTimer">
+            <div class="setup-opt" data-value="0">⛔ No Timer</div>
+            <div class="setup-opt active" data-value="15">15 sec</div>
+            <div class="setup-opt" data-value="30">30 sec</div>
+          </div>
+        </div>
+
+        <div class="setup-actions">
+          <button class="btn btn-outline" onclick="showScreen('homeScreen')">← Back</button>
+          <button class="btn btn-primary btn-xl" onclick="startQuiz()">🚀 Start Quiz!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SCREEN: QUIZ ═══════════════════════════════════ -->
+  <div class="screen" id="quizScreen">
+    <div class="quiz-wrapper">
+
+      <!-- Quiz Header -->
+      <div class="quiz-header">
+        <div class="quiz-meta">
+          <span class="quiz-cat" id="quizCatLabel">Science</span>
+          <span class="quiz-diff" id="quizDiffLabel">Easy</span>
+        </div>
+        <div class="quiz-progress-wrap">
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-fill" id="progressFill"></div>
+          </div>
+          <span class="quiz-qcount" id="questionCount">1 / 10</span>
+        </div>
+        <div class="quiz-timer-wrap">
+          <svg class="timer-ring" viewBox="0 0 60 60">
+            <circle class="timer-bg" cx="30" cy="30" r="26"/>
+            <circle class="timer-fg" id="timerCircle" cx="30" cy="30" r="26"/>
+          </svg>
+          <div class="timer-text" id="timerText">15</div>
+        </div>
+      </div>
+
+      <!-- Lifelines -->
+      <div class="lifelines">
+        <button class="lifeline-btn" id="btn5050" onclick="use5050()" title="50/50 — Remove 2 wrong answers">
+          <span>50</span><span class="lifeline-slash">/</span><span>50</span>
+        </button>
+        <button class="lifeline-btn" id="btnSkip" onclick="useSkip()" title="Skip this question">
+          ⏭️ Skip
+        </button>
+      </div>
+
+      <!-- Question Card -->
+      <div class="question-card" id="questionCard">
+        <div class="q-number" id="qNumber">Question 1</div>
+        <div class="q-text" id="questionText">Loading question...</div>
+        <div class="q-options" id="optionsGrid">
+          <button class="option-btn" id="opt0" onclick="selectAnswer(0)"></button>
+          <button class="option-btn" id="opt1" onclick="selectAnswer(1)"></button>
+          <button class="option-btn" id="opt2" onclick="selectAnswer(2)"></button>
+          <button class="option-btn" id="opt3" onclick="selectAnswer(3)"></button>
+        </div>
+      </div>
+
+      <!-- Next Button -->
+      <div class="quiz-actions">
+        <button class="btn btn-primary hidden" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SCREEN: RESULT ═══════════════════════════════════ -->
+  <div class="screen" id="resultScreen">
+    <div class="result-wrapper">
+
+      <div class="result-card">
+        <div class="result-header">
+          <div class="result-emoji" id="resultEmoji">🏆</div>
+          <h2 class="result-grade" id="resultGrade">Expert!</h2>
+          <p class="result-msg" id="resultMsg">Outstanding performance!</p>
+        </div>
+
+        <!-- Score Ring -->
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 120 120">
+            <circle class="score-ring-bg" cx="60" cy="60" r="52"/>
+            <circle class="score-ring-fill" id="scoreRingFill" cx="60" cy="60" r="52"/>
+          </svg>
+          <div class="score-text">
+            <div class="score-pct" id="scorePercent">0%</div>
+            <div class="score-fraction" id="scoreFraction">0/10</div>
+          </div>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="result-stats">
+          <div class="res-stat correct">
+            <div class="res-stat-num" id="resCorrect">0</div>
+            <div class="res-stat-lbl">✅ Correct</div>
+          </div>
+          <div class="res-stat wrong">
+            <div class="res-stat-num" id="resWrong">0</div>
+            <div class="res-stat-lbl">❌ Wrong</div>
+          </div>
+          <div class="res-stat skipped">
+            <div class="res-stat-num" id="resSkipped">0</div>
+            <div class="res-stat-lbl">⏭️ Skipped</div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="result-actions">
+          <button class="btn btn-primary" onclick="retryQuiz()">🔄 Retry</button>
+          <button class="btn btn-outline" onclick="showScreen('setupScreen')">🎯 New Quiz</button>
+          <button class="btn btn-outline" onclick="showScreen('leaderboardScreen')">🏆 Leaderboard</button>
+        </div>
+      </div>
+
+      <!-- Answer Review Table -->
+      <div class="review-card">
+        <h3 class="review-title">📋 Answer Review</h3>
+        <div class="review-table" id="reviewTable">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SCREEN: LEADERBOARD ═══════════════════════════════════ -->
+  <div class="screen" id="leaderboardScreen">
+    <div class="lb-wrapper">
+      <div class="lb-header">
+        <h2 class="lb-title">🏆 Leaderboard</h2>
+        <p class="lb-sub">Top performers across all quizzes</p>
+      </div>
+      <div class="lb-table">
+        <div class="lb-row lb-heading">
+          <div class="lb-col">#</div>
+          <div class="lb-col">Player</div>
+          <div class="lb-col">Category</div>
+          <div class="lb-col">Score</div>
+          <div class="lb-col">Date</div>
+        </div>
+        <div id="lbRows">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+      <div class="lb-actions">
+        <button class="btn btn-outline" onclick="showScreen('homeScreen')">← Back to Home</button>
+        <button class="btn btn-primary" onclick="handleStartQuiz()">🚀 Start New Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+  <script src="chat.js"></script>
+</body>
+</html>
